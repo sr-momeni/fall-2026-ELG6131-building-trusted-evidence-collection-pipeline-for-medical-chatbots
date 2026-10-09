@@ -1,0 +1,20 @@
+# Proposed configuration contract; no pipeline runner consumes this yet.
+[corpus]
+domain = "to-be-approved"
+raw_dir = "data/raw"
+processed_dir = "data/processed"
+metadata_dir = "data/metadata"
+
+[chunking]
+strategy = "fixed_words"
+size = 250
+overlap = 50
+
+[retrieval]
+backend = "to-be-selected"
+top_k = 5
+
+[evaluation]
+seed = 42
+benchmark_dir = "data/benchmarks"
+
