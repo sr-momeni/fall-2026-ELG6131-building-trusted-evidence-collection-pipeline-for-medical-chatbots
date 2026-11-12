@@ -9,6 +9,7 @@ Initial research scaffold. Text cleaning, fixed-word chunking, provenance record
 Build a versioned medical evidence corpus and study how preprocessing, chunking, metadata, embeddings, and retrieval strategies affect retrieval quality and traceability. Select one medical domain and obtain supervisor approval for sources before collection.
 
 ## Planned workflow
+
 Approved sources → ingestion → extraction → cleaning/deduplication → provenance → chunking → embeddings/index → retrieval → evaluation.
 
 ## Quick start
