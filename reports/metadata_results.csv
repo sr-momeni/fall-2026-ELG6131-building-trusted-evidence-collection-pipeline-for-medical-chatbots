@@ -1,0 +1,22 @@
+strategy,method,questions_with_terms,Hit@5,MRR
+fixed_200,vector only,47,0.86,0.659
+fixed_200,MeSH filter,47,0.82,0.619
+fixed_200,MeSH boost,47,0.86,0.637
+fixed_200_overlap_50,vector only,47,0.84,0.637
+fixed_200_overlap_50,MeSH filter,47,0.8,0.617
+fixed_200_overlap_50,MeSH boost,47,0.86,0.65
+fixed_300,vector only,47,0.86,0.647
+fixed_300,MeSH filter,47,0.8,0.612
+fixed_300,MeSH boost,47,0.82,0.661
+paragraph,vector only,47,0.74,0.588
+paragraph,MeSH filter,47,0.7,0.543
+paragraph,MeSH boost,47,0.76,0.575
+section,vector only,49,0.8,0.682
+section,MeSH filter,49,0.64,0.546
+section,MeSH boost,49,0.72,0.575
+semantic,vector only,47,0.72,0.562
+semantic,MeSH filter,47,0.68,0.537
+semantic,MeSH boost,47,0.74,0.567
+sentence,vector only,47,0.74,0.534
+sentence,MeSH filter,47,0.7,0.507
+sentence,MeSH boost,47,0.72,0.527

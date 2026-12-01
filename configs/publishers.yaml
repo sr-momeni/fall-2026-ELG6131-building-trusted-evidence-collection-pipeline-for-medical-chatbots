@@ -1,0 +1,41 @@
+# one entry per publisher (not per file)
+# allowed: store_text = we may keep and search the text
+#          ask_first  = need permission before keeping the text
+#          link_only  = keep only the title and link, never the text
+# sensitivity: public     = anyone may read it
+#              restricted = only health professionals (e.g. a hospital's internal protocol)
+# region: where the advice applies
+
+publishers:
+  nice.org.uk:
+    update_frequency: reviews guidelines regularly, updates when evidence changes
+    allowed: store_text
+    sensitivity: public
+    region: UK
+
+  who.int:
+    update_frequency: new edition only when evidence changes
+    allowed: store_text
+    sensitivity: public
+    region: worldwide
+
+  # us fda, drug labels are us government work (public domain)
+  api.fda.gov:
+    update_frequency: label changes when the drug maker updates it, often several times a year
+    allowed: store_text
+    sensitivity: public
+    region: US
+
+  # us national library of medicine, free government health information
+  connect.medlineplus.gov:
+    update_frequency: summaries reviewed regularly
+    allowed: store_text
+    sensitivity: public
+    region: US
+
+  # european society of cardiology, guidelines are copyrighted (no copying of the full text)
+  escardio.org:
+    update_frequency: new edition every few years
+    allowed: link_only
+    sensitivity: public
+    region: Europe

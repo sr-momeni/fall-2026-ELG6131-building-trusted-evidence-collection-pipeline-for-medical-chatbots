@@ -1,0 +1,8 @@
+strategy,paragraphs,split,split_pct
+fixed_200,3153,400,12.7
+fixed_300,3153,273,8.7
+fixed_200_overlap_50,3153,130,4.1
+section,3153,117,3.7
+sentence,3153,303,9.6
+paragraph,3153,47,1.5
+semantic,3153,345,10.9

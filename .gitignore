@@ -1,24 +1,25 @@
-__pycache__/
-*.py[cod]
-.venv/
-venv/
+# python junk
 .pytest_cache/
-.coverage
-htmlcov/
-*.egg-info/
-build/
-dist/
-.env
-.env.*
-!.env.example
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-data/**/*
-!data/**/
-!data/**/.gitkeep
-!data/README.md
-reports/*
-!reports/.gitkeep
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
 
+# my vscode settings
+.vscode/
+
+# data is too big, scripts can download/rebuild it
+data/raw/
+data/interim/
+data/processed/
+data/chunks/
+data/index/
+data/corpus.db
+
+# api keys
+.env
+
+# local demonstration environment and preserved artifacts
+.venv/
+local-demo-backups/
+.cache/
+demo-local/

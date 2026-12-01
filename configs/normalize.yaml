@@ -1,0 +1,20 @@
+# spelling rules for every document (used by clean.py)
+
+# characters that look alike but are different to a computer
+characters:
+  "“": '"'
+  "”": '"'
+  "‘": "'"
+  "’": "'"
+  "–": "-"
+  "—": "-"
+  "−": "-"
+
+# bullet signs at the start of a line -> "- " so every list looks the same
+bullets: ["•", "▪", "●", "◦", "‣", "·"]
+
+# same unit, different spellings -> the one we keep (any upper/lower case)
+units:
+  mm Hg: mmHg
+  mg/dl: mg/dL
+  mmol/l: mmol/L

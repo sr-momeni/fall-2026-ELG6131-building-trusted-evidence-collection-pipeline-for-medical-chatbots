@@ -1,0 +1,23 @@
+name: ehealth
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - requests
+      - beautifulsoup4
+      - pymupdf
+      - pandas
+      - pyyaml
+      - sentence-transformers
+      - faiss-cpu
+      - matplotlib
+      - jupyter
+      - pytest
+      - htmldate
+      - anthropic
+      - python-dotenv
+      - streamlit
+      - langdetect
+      - nltk

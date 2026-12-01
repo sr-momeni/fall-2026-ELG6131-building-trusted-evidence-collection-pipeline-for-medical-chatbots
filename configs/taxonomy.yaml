@@ -1,0 +1,75 @@
+# project taxonomy, built on MeSH (US National Library of Medicine)
+# an entry is a MeSH heading (everything below it in the MeSH tree counts too)
+# or a MeSH tree number, e.g. C = all diseases
+# a drug also counts under its MeSH "pharmacological action", e.g. Metformin -> Hypoglycemic Agents
+
+# first level, passages that match none get "general medicine"
+domains:
+  prevention: [Preventive Health Services, Primary Prevention, Mass Screening, Risk Reduction Behavior]
+  pediatrics: [Pediatrics, Infant, Child, Adolescent]
+  dentistry: [Dentistry, Stomatognathic Diseases]
+  medication safety: [Drug-Related Side Effects and Adverse Reactions, Drug Interactions, Medication Errors, Contraindications]
+  # not the whole Public Health branch, it also holds Risk, Safety and Mortality
+  public health: [Health Promotion, Epidemiology, Population Surveillance, Global Health]
+
+# second level, what kind of thing the passage talks about
+subcategories:
+  diseases: [C]
+  symptoms: [Signs and Symptoms]
+  diagnostic tests: [Diagnosis]
+  treatments: [Therapeutics]
+  medications: [Pharmacologic Actions, Pharmaceutical Preparations]
+  risk factors: [Risk Factors]
+  preventive measures: [Preventive Health Services, Primary Prevention, Mass Screening]
+
+# medical specialty, from the disease branch
+specialties:
+  cardiology: [Cardiovascular Diseases]
+  endocrinology: [Endocrine System Diseases]
+  metabolism and nutrition: [Nutritional and Metabolic Diseases]
+  nephrology: [Kidney Diseases]
+  obstetrics: [Pregnancy Complications]
+  psychiatry: [Mental Disorders]
+  dentistry: [Stomatognathic Diseases]
+
+age_groups:
+  infants: [Infant]
+  children: [Child]
+  adolescents: [Adolescent]
+  adults: [Adult]
+  older adults: [Aged]
+
+# population = the MeSH people terms found in the text (e.g. Pregnant Women, Smokers), age groups not repeated
+population_root: Persons
+
+# clinical tags per passage, found from words in its heading or text (a passage can have several)
+# whole words only, so every form is listed: "consider" does not match "Considerations"
+# cross-references like "[see Contraindications (4)]" are ignored
+clinical_tags:
+  recommendation: [offer, consider, do not offer, do not use, do not routinely, should be, is recommended, we recommend]
+  warning: [warning, warnings, caution, precaution, precautions]
+  contraindication: [contraindicated, contraindication, contraindications]
+  dosage: [dose of, doses of, dosage, dosing, mg daily, mg once, mg twice, mg/day, starting dose, maximum dose]
+  indication: [indicated for, indicated in, indication, indications]
+  evidence summary: [summary of evidence, evidence summary, evidence statement, evidence statements, evidence profile,
+                     certainty of evidence, quality of evidence, why the committee made, rationale]
+
+# kind of document, found from words in its title or link (first match wins)
+# audience and use follow from the kind
+evidence_types:
+  fact sheet:
+    keywords: [fact sheet, fact-sheet]
+    audience: public
+    use: patient education
+  drug label:
+    keywords: [drug label, drug/label, prescribing information]
+    audience: clinicians and pharmacists
+    use: prescribing and drug safety
+  patient information:
+    keywords: [patient information, patient leaflet, medlineplus]
+    audience: public
+    use: patient education
+  clinical guideline:
+    keywords: [guideline, guidance]
+    audience: clinicians
+    use: clinical decisions

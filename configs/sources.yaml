@@ -1,0 +1,45 @@
+# approved sources, everything else is read automatically
+# page_url = a page with a "download PDF" button
+# url      = the file itself (api answer or web page), saved as it is
+
+documents:
+  - id: nice_ng136
+    page_url: https://www.nice.org.uk/guidance/ng136
+    topic: hypertension
+
+  - id: who_htn_2021
+    page_url: https://www.who.int/publications/i/item/9789240033986
+    topic: hypertension
+
+  - id: nice_ng28
+    page_url: https://www.nice.org.uk/guidance/ng28
+    topic: type2_diabetes
+
+  - id: nice_ng238
+    page_url: https://www.nice.org.uk/guidance/ng238
+    topic: lipids
+
+  # older copy of ng136 (web archive, Dec 2020), to test that old versions are caught
+  - id: nice_ng136_2019
+    page_url: https://web.archive.org/web/20201223184347/http://www.nice.org.uk/guidance/ng136
+    topic: hypertension
+
+  # who fact sheet in arabic (web page)
+  - id: who_htn_factsheet_ar
+    url: https://www.who.int/ar/news-room/fact-sheets/detail/hypertension
+    topic: hypertension
+
+  # us fda drug label for metformin (api, json)
+  - id: fda_metformin_label
+    url: https://api.fda.gov/drug/label.json?search=openfda.generic_name:metformin&limit=1
+    topic: type2_diabetes
+
+  # us national library of medicine summary for high blood pressure (api, xml)
+  - id: medlineplus_hypertension
+    url: https://connect.medlineplus.gov/service?mainSearchCriteria.v.cs=2.16.840.1.113883.6.90&mainSearchCriteria.v.c=I10&knowledgeResponseType=text/xml
+    topic: hypertension
+
+  # european society of cardiology guideline, copyright: we may only link to it
+  - id: esc_htn_2024
+    page_url: https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/elevated-blood-pressure-and-hypertension/
+    topic: hypertension

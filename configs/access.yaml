@@ -1,0 +1,7 @@
+# which document access levels each kind of user may see
+# (levels come from describe_sources.py: public, restricted, ask_first, link_only)
+# link_only documents have no stored text, so nobody can search them
+roles:
+  public: [public]
+  clinician: [public, restricted]
+  admin: [public, restricted, ask_first]

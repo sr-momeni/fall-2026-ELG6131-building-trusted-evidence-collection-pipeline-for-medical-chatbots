@@ -1,0 +1,15 @@
+strategy,version_filter,outdated_results,questions_with_outdated,Hit@5,MRR
+fixed_200,off,0.376,0.78,0.78,0.639
+fixed_200,on,0.0,0.0,0.84,0.637
+fixed_200_overlap_50,off,0.404,0.82,0.76,0.579
+fixed_200_overlap_50,on,0.0,0.0,0.84,0.635
+fixed_300,off,0.416,0.86,0.8,0.575
+fixed_300,on,0.0,0.0,0.86,0.633
+paragraph,off,0.376,0.76,0.72,0.59
+paragraph,on,0.0,0.0,0.72,0.598
+section,off,0.392,0.76,0.74,0.632
+section,on,0.0,0.0,0.8,0.682
+semantic,off,0.38,0.82,0.68,0.51
+semantic,on,0.0,0.0,0.72,0.575
+sentence,off,0.396,0.8,0.66,0.477
+sentence,on,0.0,0.0,0.74,0.541

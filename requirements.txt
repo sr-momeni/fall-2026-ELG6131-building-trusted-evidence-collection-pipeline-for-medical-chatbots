@@ -1,3 +1,0 @@
-# The initial utilities use only the Python standard library.
--e .
-
