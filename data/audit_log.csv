@@ -1,2 +1,12 @@
 time,doc_id,version,event,details
 2026-11-17 16:57,esc_htn_2024,,link added,"title and link only, text not stored"
+2026-12-01 16:05,nice_ng238,1,superseded,was current
+2026-12-01 16:05,nice_ng136,3,superseded,was current
+2026-12-01 16:05,who_htn_factsheet_ar,1,superseded,was current
+2026-12-01 16:05,fda_metformin_label,1,superseded,was current
+2026-12-01 16:05,medlineplus_hypertension,1,superseded,was current
+2026-12-01 16:05,nice_ng136,4,added,"current, sha256 7dee9ae6009d"
+2026-12-01 16:05,nice_ng238,2,added,"current, sha256 c5ab4bb14cc2"
+2026-12-01 16:05,who_htn_factsheet_ar,2,added,"current, sha256 a7b4b769d686"
+2026-12-01 16:05,fda_metformin_label,2,added,"current, sha256 e7b228446116"
+2026-12-01 16:05,medlineplus_hypertension,2,added,"current, sha256 f50c2f49bd42"
