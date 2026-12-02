@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from demo import answer, source_label, create_client
-from config import anthropic_model
+from config import gemini_model
 from search import STRATEGY, load_access, load_search, search
 
 st.set_page_config(page_title="Cardiometabolic guideline library", layout="wide")
@@ -39,7 +39,7 @@ with library:
     st.dataframe(dups, hide_index=True)
 
 with ask:
-    st.caption(f"Answers use Anthropic {anthropic_model()}. Clicking Ask sends a request billed to your Anthropic API account.")
+    st.caption(f"Answers use Google Gemini {gemini_model()}. Clicking Ask sends a request to the Gemini API with your key.")
     tests = pd.read_csv("data/eval/questions.csv")
     picked = st.selectbox("Pick one of our test questions, or write your own below",
                           ["(my own question)"] + list(tests["question"].unique()))
