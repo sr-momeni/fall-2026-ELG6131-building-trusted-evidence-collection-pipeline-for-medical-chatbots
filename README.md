@@ -72,8 +72,8 @@ pytest
 
 ## Demo
 
-1. Put your Anthropic API key in a `.env` file in the project root:
-   `ANTHROPIC_API_KEY=your-key`
+1. Put your Google Gemini API key in a `.env` file in the project root:
+   `GEMINI_API_KEY=your-key`
 2. Ask one question in the terminal:
    ```
    python src\demo.py What HbA1c target should most adults with type 2 diabetes aim for?
@@ -86,6 +86,6 @@ pytest
 - **Ask**: pick a test question or write your own; answer written only from our
   guidelines, with sources (guideline, version, page)
 - **Results**: chunking method scores and version safety results
-Anthropic generation uses the official `anthropic` SDK and the standard Messages API. The default model is `claude-sonnet-5-5`, verified against [Anthropic's model overview](https://platform.claude.com/docs/en/models/overview). Configure `ANTHROPIC_MODEL` in the process environment or root `.env` to select another model. API usage is billed to your Anthropic account; model access and authentication require a live request to verify. Retrieval and evaluation remain local.
+Answers are written by Google Gemini through the official `google-genai` SDK. The default model is `gemini-2.5-flash`; set `GEMINI_MODEL` in the process environment or root `.env` to use another one. Retrieval and evaluation remain local; only the question and the 5 retrieved passages are sent to Gemini.
 
-On this Windows checkout, launch with `.\.venv\python.exe -m streamlit run src/app.py` or `demo-local\demo.cmd app`. Store `.env` beside this README, not inside `.venv`. A nonempty process `ANTHROPIC_API_KEY` takes precedence; otherwise each new API client reads the root `.env` explicitly, independent of the working directory and the legacy `PYTHON_DOTENV_DISABLED` flag. File credentials are not cached or added to the process environment. After editing `.env`, click Ask again; restart any server that was running older code once to apply this loading fix.
+On Windows, launch with `.\.venv\Scripts\python.exe -m streamlit run src/app.py`. Store `.env` beside this README, not inside `.venv`. A nonempty process `GEMINI_API_KEY` takes precedence; otherwise each new API client reads the root `.env`, independent of the working directory. After editing `.env`, click Ask again.

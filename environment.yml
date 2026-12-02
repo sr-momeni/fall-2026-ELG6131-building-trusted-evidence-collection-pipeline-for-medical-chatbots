@@ -16,7 +16,7 @@ dependencies:
       - jupyter
       - pytest
       - htmldate
-      - anthropic
+      - google-genai
       - python-dotenv
       - streamlit
       - langdetect
