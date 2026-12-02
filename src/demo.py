@@ -1,16 +1,24 @@
 import sys
 
-import anthropic
-from config import anthropic_api_key, anthropic_model
+import httpx
+from google import genai
+from google.genai import errors, types
 
+from config import gemini_api_key, gemini_model
 from search import load_search, search
 
+
 def create_client():
-    return anthropic.Anthropic(api_key=anthropic_api_key(), timeout=60.0, max_retries=0)
+    # timeout is in milliseconds
+    return genai.Client(api_key=gemini_api_key(),
+                        http_options=types.HttpOptions(timeout=60_000, retry_options=types.HttpRetryOptions(attempts=1)))
 
 RULES = """You answer questions about clinical guidelines.
 Use ONLY the numbered sources given. If they don't contain the answer, say you don't know.
 After each fact, cite the source number like [1]. Keep the answer short."""
+
+# finish reasons that mean the model would not answer
+BLOCKED = {"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"}
 
 
 def source_label(c):
@@ -27,38 +35,43 @@ def build_prompt(question, chunks):
     return "Sources:\n\n" + "\n\n".join(sources) + f"\n\nQuestion: {question}"
 
 
+def finish_reason(response):
+    candidates = response.candidates or []
+    reason = candidates[0].finish_reason if candidates else None
+    return getattr(reason, "name", reason)
+
+
 def answer(question, chunks, client):
     try:
-        response = client.messages.create(
-            model=anthropic_model(),
-            max_tokens=2000,
-            system=RULES,
-            messages=[{"role": "user", "content": build_prompt(question, chunks)}],
+        response = client.models.generate_content(
+            model=gemini_model(),
+            contents=build_prompt(question, chunks),
+            config=types.GenerateContentConfig(system_instruction=RULES, max_output_tokens=4096),
         )
-    except anthropic.APIStatusError as exc:
+    except errors.APIError as exc:
         messages = {
-            400: "Anthropic rejected the request. Check the model and API account configuration.",
-            401: "Anthropic authentication failed. Check your API key.",
-            403: "Anthropic access denied. Check key permissions and model access.",
-            404: "The configured Anthropic model is unavailable. Check ANTHROPIC_MODEL.",
-            429: "Anthropic rate or usage limit reached. Check your account limits and try later.",
+            400: "Gemini rejected the request. Check the API key and GEMINI_MODEL.",
+            401: "Gemini authentication failed. Check your API key.",
+            403: "Gemini access denied. Check key permissions and model access.",
+            404: "The configured Gemini model is unavailable. Check GEMINI_MODEL.",
+            429: "Gemini rate or usage limit reached. Check your account limits and try later.",
         }
-        raise RuntimeError(messages.get(exc.status_code, f"Anthropic request failed (HTTP {exc.status_code}). Try again later.")) from None
-    except anthropic.APITimeoutError:
-        raise RuntimeError("Anthropic request timed out. Try again later.") from None
-    except anthropic.APIConnectionError:
-        raise RuntimeError("Cannot connect to Anthropic. Check your network and try again.") from None
-    except anthropic.APIError:
-        raise RuntimeError("Anthropic could not complete the request. Check your account and try again later.") from None
-    if response.stop_reason == "refusal":
+        raise RuntimeError(messages.get(exc.code, f"Gemini request failed (HTTP {exc.code}). Try again later.")) from None
+    except httpx.TimeoutException:
+        raise RuntimeError("Gemini request timed out. Try again later.") from None
+    except httpx.TransportError:
+        raise RuntimeError("Cannot connect to Gemini. Check your network and try again.") from None
+
+    reason = finish_reason(response)
+    feedback = response.prompt_feedback
+    if reason in BLOCKED or (feedback is not None and feedback.block_reason):
         return "(the model declined to answer)"
-    text = "".join(block.text for block in response.content if block.type == "text")
+    text = response.text or ""
     if not text.strip():
-        return "No answer text was returned by Anthropic. Review the retrieved sources below."
-    if response.stop_reason == "max_tokens":
+        return "No answer text was returned by Gemini. Review the retrieved sources below."
+    if reason == "MAX_TOKENS":
         text += "\n\n[Answer truncated at the output limit.]"
     return text
-
 
 
 if __name__ == "__main__":
