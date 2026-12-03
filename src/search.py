@@ -1,3 +1,12 @@
+"""Search the passages the app uses, with the safety filters applied.
+
+Order of the filters matters: every passage is ranked first, then old versions,
+documents the role may not see and other languages are removed, and only then
+the top k are kept. This way a filter never leaves fewer than k results when
+enough allowed passages exist.
+
+Run alone: python src/search.py <question>
+"""
 import csv
 import sys
 from pathlib import Path
@@ -31,6 +40,7 @@ def load_access():
 
 
 def visible(chunks, role, levels, roles):
+    # levels: {(doc_id, "version"): access level}, versions are strings because they come from a csv
     # unknown role or unknown document -> not shown
     allowed = set(roles.get(role, []))
     return [c for c in chunks if levels.get((c["doc_id"], str(c["version"]))) in allowed]
