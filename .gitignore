@@ -23,3 +23,6 @@ data/corpus.db
 local-demo-backups/
 .cache/
 demo-local/
+
+# local editor assistant settings
+.claude/
