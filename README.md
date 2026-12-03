@@ -9,54 +9,115 @@ preparation choices affect retrieval quality (Hit@5, P@5, R@5, MRR, nDCG@5).
 It also measures how often outdated guideline text reaches the results with
 and without version control, and flags near-duplicate passages.
 
+This is a research prototype, not a clinical decision tool.
+
+## Sources
+
+| id | source | format | stored |
+|---|---|---|---|
+| `nice_ng136` | NICE NG136, hypertension in adults | web page + PDF | text |
+| `nice_ng28` | NICE NG28, type 2 diabetes in adults | web page + PDF | text |
+| `nice_ng238` | NICE NG238, cardiovascular risk and lipids | web page + PDF | text |
+| `who_htn_2021` | WHO guideline, pharmacological treatment of hypertension | web page + PDF | text |
+| `who_htn_factsheet_ar` | WHO hypertension fact sheet (Arabic) | web page | text |
+| `fda_metformin_label` | US FDA drug label for metformin | API (JSON) | text |
+| `medlineplus_hypertension` | MedlinePlus summary, high blood pressure | API (XML) | text |
+| `nice_ng136_2019` | older copy of NG136 (web archive), for the version test | web page + PDF | text, superseded |
+| `esc_htn_2024` | ESC 2024 hypertension guideline (copyright) | - | link only |
+
+The list lives in `configs/sources.yaml`; licence, region and update rules per
+publisher are in `configs/publishers.yaml`. Rules for adding a source are in
+`docs/source_criteria.md`.
+
 ## Setup
+
+With conda:
 
 ```
 conda env create -f environment.yml
 conda activate ehealth
 ```
 
+Or with a virtual environment (Windows):
+
+```
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install requests beautifulsoup4 pymupdf pandas pyyaml sentence-transformers faiss-cpu pytest htmldate google-genai python-dotenv streamlit langdetect nltk
+```
+
+The chunking and labelling steps also need two small NLTK data files:
+
+```
+python -c "import nltk; nltk.download('punkt_tab'); nltk.download('stopwords')"
+```
+
 ## Folders
 
 ```
-configs/          approved sources (the only manual input)
-data/raw/         original pages + PDFs, never edited (not in git)
-data/interim/     text per page from the PDFs (not in git)
+configs/          approved sources, publishers, roles, taxonomy (the only manual input)
+data/raw/         original pages, PDFs, API answers, never edited (not in git)
+data/interim/     text per page from each file (not in git)
 data/processed/   cleaned text (not in git)
 data/chunks/      passages for each chunking method (not in git)
 data/index/       FAISS search index for each method (not in git)
-data/corpus.db    SQLite database of documents + passages (not in git)
+data/corpus.db    SQLite copy of documents + passages (optional, not in git)
 data/eval/        test questions + where the answers are
+docs/             source criteria and metadata dictionary
 src/              pipeline code
-tests/            automatic checks (version handling)
+tests/            automatic checks (ingest, versions, parsers, cleaning, taxonomy, access, metadata, answers)
 reports/          quality report and experiment results
 ```
 
 ## Pipeline
 
-Run in this order:
+Run in this order from the project root:
 
 ```
-python src\ingest.py         # download approved documents, versions   -> data/raw/
-python src\extract.py        # PDF to text, page by page               -> data/interim/
-python src\clean.py          # remove headers/footers/junk             -> data/processed/
-python src\chunk.py          # split into passages, 4 methods          -> data/chunks/
-python src\embed.py          # passages to vectors + index             -> data/index/
-python src\evaluate.py       # score each chunking method              -> reports/
-python src\version_check.py  # outdated results with/without filter    -> reports/
-python src\duplicates.py     # find near-duplicate passages            -> reports/
-python src\database.py       # documents + passages into SQLite        -> data/corpus.db
+python src\ingest.py            # download approved documents, versions    -> data/raw/
+python src\extract.py           # PDF/HTML/XML/JSON to text, page by page   -> data/interim/
+python src\clean.py             # remove headers/footers/junk, normalize    -> data/processed/
+python src\describe_sources.py  # authority, licence, language, access      -> data/sources_info.csv
+python src\chunk.py             # split into passages, 7 methods            -> data/chunks/
+python src\label.py             # MeSH terms for every passage              -> data/chunks/
+python src\taxonomy.py          # domains, specialties, clinical tags       -> data/labelled_chunks.csv
+python src\embed.py             # passages to vectors + index               -> data/index/
+python src\evaluate.py          # score each chunking method                -> reports/
+python src\version_check.py     # outdated results with/without filter      -> reports/
+python src\metadata_check.py    # vector search vs MeSH filter/boost        -> reports/
+python src\duplicates.py        # find near-duplicate passages              -> reports/
+python src\database.py          # documents + passages into SQLite          -> data/corpus.db
 ```
+
+`label.py`, `taxonomy.py` and `metadata_check.py` download the MeSH file from
+the US National Library of Medicine the first time (about 300 MB unzipped,
+saved compressed in `data/raw/mesh/`).
+
+Chunking methods: `fixed_200`, `fixed_300`, `fixed_200_overlap_50`, `section`,
+`sentence`, `paragraph`, `semantic` (sizes in words). Tables are always kept
+as one passage. The app searches the `section` passages.
+
+## Outputs
 
 - `data/documents.csv` - every document version: title, dates, fingerprint, current/superseded
+- `data/sources_info.csv` - authority, licence, language, evidence type, region, access level per version
+- `data/links.csv` - link-only sources (title and link, never the text)
+- `data/labelled_chunks.csv` - labelled reference dataset (current `section` passages)
+- `data/references.csv` - reference lists found in the documents
+- `data/audit_log.csv` - new versions and status changes over time
 - `data/eval/questions.csv` - 50 test questions, one row per place the answer is
 - `reports/quality_report.csv` - what cleaning removed from each document
+- `reports/split_safety.csv` - share of paragraphs each chunking method cuts apart
 - `reports/retrieval_results.csv` - Hit@5, P@5, R@5, MRR, nDCG@5 for each chunking method
 - `reports/version_results.csv` - share of outdated results, version filter off vs on
+- `reports/metadata_results.csv` - Hit@5 and MRR for vector search, MeSH filter and MeSH boost
 - `reports/duplicates.csv` - near-duplicate passage pairs (5-word phrase overlap >= 50%)
+
+Every field is explained in `docs/metadata_dictionary.md`.
 
 To test version control, `configs/sources.yaml` also lists an older copy of
 NICE NG136 (2019, from the web archive). It is marked superseded automatically.
+
+## Search and tests
 
 Search only (no LLM), old versions are filtered out:
 
@@ -70,6 +131,9 @@ Tests:
 pytest
 ```
 
+`tests/test_metadata.py` also checks the real files in `data/chunks/`, so run
+the whole pipeline (including `label.py` and `taxonomy.py`) before it.
+
 ## Demo
 
 1. Put your Google Gemini API key in a `.env` file in the project root:
@@ -82,10 +146,24 @@ pytest
    ```
    streamlit run src/app.py
    ```
-- **Library**: all guidelines with version, dates and status, data quality, near-duplicates
-- **Ask**: pick a test question or write your own; answer written only from our
+
+The dashboard has three tabs:
+
+- **Library**: all guidelines with version, dates and status, source information
+  and access level, link-only sources, data quality, near-duplicates
+- **Ask**: pick a test question or write your own, choose a role (public,
+  clinician, admin) and a language; the answer is written only from our
   guidelines, with sources (guideline, version, page)
-- **Results**: chunking method scores and version safety results
+- **Results**: chunking method scores, version safety and MeSH filter results
+
 Answers are written by Google Gemini through the official `google-genai` SDK. The default model is `gemini-2.5-flash`; set `GEMINI_MODEL` in the process environment or root `.env` to use another one. Retrieval and evaluation remain local; only the question and the 5 retrieved passages are sent to Gemini.
 
 On Windows, launch with `.\.venv\Scripts\python.exe -m streamlit run src/app.py`. Store `.env` beside this README, not inside `.venv`. A nonempty process `GEMINI_API_KEY` takes precedence; otherwise each new API client reads the root `.env`, independent of the working directory. After editing `.env`, click Ask again.
+
+## Limitations
+
+- 50 test questions on 4 guidelines; only averages per method are saved.
+- The embedding model (`BAAI/bge-small-en-v1.5`) is English only, so Arabic search is not evaluated.
+- Taxonomy labels come from automatic MeSH matching, not from expert review.
+- All current sources are public; the `restricted` access level is only exercised in tests.
+- The generated answers themselves are not evaluated.
