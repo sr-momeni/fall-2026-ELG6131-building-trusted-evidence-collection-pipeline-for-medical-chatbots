@@ -1,3 +1,10 @@
+"""Measure how often outdated guideline text reaches the top results.
+
+Each chunking method is searched twice with the same questions: once with every
+saved version ranked (filter off) and once with only current versions (filter on,
+the way search.py works). The older NG136 copy in configs/sources.yaml makes sure
+there is outdated text to find. Results go to reports/version_results.csv.
+"""
 import csv
 from pathlib import Path
 
