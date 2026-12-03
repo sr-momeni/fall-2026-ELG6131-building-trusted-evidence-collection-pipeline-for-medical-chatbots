@@ -1,3 +1,10 @@
+"""Find near-duplicate passages among the current section passages.
+
+Each passage is turned into its set of 5-word phrases; two passages are near
+duplicates when they share at least LIMIT of their phrases (Jaccard similarity).
+Every pair is compared, which is fine for about a thousand passages.
+Results go to reports/duplicates.csv.
+"""
 import csv
 import re
 from pathlib import Path
