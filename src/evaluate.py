@@ -1,3 +1,10 @@
+"""Score every chunking method on the test questions.
+
+A passage counts as the answer when it comes from the expected document and
+holds at least MIN_OVERLAP of the words of the evidence sentence in
+data/eval/questions.csv. Scores are averaged over all questions and written
+to reports/retrieval_results.csv, one row per chunking method.
+"""
 import csv
 import math
 from pathlib import Path
@@ -48,6 +55,10 @@ def mark(chunks, ids, q):
 
 
 def score(hits, total_answers):
+    # hits: one True/False per result in rank order, True = a new answer found there
+    # Hit@5: any answer in the top 5, P@5: share of the 5 results that are answers,
+    # R@5: share of the question's answers found, MRR: 1 / rank of the first answer,
+    # nDCG@5: answers ranked higher count more, divided by the best possible order
     found = sum(hits)
     hit = 1 if found else 0
     precision = found / K
