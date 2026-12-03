@@ -1,3 +1,10 @@
+"""Copy the project data into one SQLite file for ad-hoc SQL queries.
+
+The csv and jsonl files stay the source of truth; this file is rebuilt from
+scratch on every run and the app does not read it. Tables: documents,
+sources_info, links, audit_log, references and passages (all chunking methods,
+with a "strategy" column). Join passages to the other tables on doc_id + version.
+"""
 import sqlite3
 from pathlib import Path
 
