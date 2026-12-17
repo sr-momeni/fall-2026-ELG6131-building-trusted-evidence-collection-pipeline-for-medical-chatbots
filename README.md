@@ -129,6 +129,40 @@ Chunking methods: `fixed_200`, `fixed_300`, `fixed_200_overlap_50`, `section`,
 `sentence`, `paragraph`, `semantic` (sizes in words). Tables are always kept
 as one passage. The app searches the `section` passages.
 
+## Running on a fresh clone
+
+The downloaded files (`data/raw/`) are not in git, but `data/documents.csv`
+is. It lists every version we have downloaded, including older ones that the
+publishers no longer serve. On a new computer:
+
+- `ingest.py` downloads today's version of each source, but it cannot restore
+  the older versions. It reports "recovery incomplete" for each one, keeps
+  their catalog rows and exits with code 1.
+- `extract.py` then stops with `FileNotFoundError` on the first file that is
+  not on disk.
+
+To start a new catalog, move `data/documents.csv` and `data/audit_log.csv`
+aside before running `ingest.py` (as in the Quick start). The catalog is
+then built from your own downloads. The older NICE NG136 copy is still
+included, because `configs/sources.yaml` downloads it from the web archive as
+its own source, so the version test keeps working.
+
+Guidelines are updated over time, so a new download can produce different
+passages and slightly different scores from the ones saved in `reports/`.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `LookupError: Resource punkt_tab not found` | Run the NLTK download command from [Setup](#setup). |
+| `extract.py` stops with `FileNotFoundError` | See [Running on a fresh clone](#running-on-a-fresh-clone). |
+| `label.py` is slow the first time | It downloads the MeSH file once (about 300 MB unzipped). |
+| The first question in the app takes 10-30 s | The embedding model is loading; later questions are fast. |
+| "GEMINI_API_KEY is missing or empty" | Save `.env` next to this README (not inside `.venv`) and click Ask again. |
+| Gemini error 429 | The API rate limit was reached; wait a minute and ask again. The retrieved sources are still shown. |
+| Two tests in `tests/test_metadata.py` fail | They check the real chunk files, so run `label.py` and `taxonomy.py` first. |
+| `pytest` cannot write to the temp folder | Run `pytest --basetemp=.pytest_tmp`. |
+
 ## Outputs
 
 - `data/documents.csv` - every document version: title, dates, fingerprint, current/superseded
