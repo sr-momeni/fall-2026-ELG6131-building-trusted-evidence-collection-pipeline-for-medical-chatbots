@@ -11,6 +11,39 @@ and without version control, and flags near-duplicate passages.
 
 This is a research prototype, not a clinical decision tool.
 
+## Quick start
+
+The shortest way from a fresh clone to the running app (Windows, Python 3.11).
+The steps are explained in the sections below.
+
+```
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install requests beautifulsoup4 pymupdf pandas pyyaml sentence-transformers faiss-cpu pytest htmldate google-genai python-dotenv streamlit langdetect nltk
+.\.venv\Scripts\python.exe -c "import nltk; nltk.download('punkt_tab'); nltk.download('stopwords')"
+
+# start a new document catalog (see "Running on a fresh clone")
+move data\documents.csv data\documents.old.csv
+move data\audit_log.csv data\audit_log.old.csv
+
+.\.venv\Scripts\python.exe src\ingest.py
+.\.venv\Scripts\python.exe src\extract.py
+.\.venv\Scripts\python.exe src\clean.py
+.\.venv\Scripts\python.exe src\describe_sources.py
+.\.venv\Scripts\python.exe src\chunk.py
+.\.venv\Scripts\python.exe src\embed.py
+```
+
+Then create a file named `.env` next to this README with the line
+`GEMINI_API_KEY=your-key` and start the dashboard:
+
+```
+.\.venv\Scripts\python.exe -m streamlit run src/app.py
+```
+
+It opens at http://localhost:8501. Searching works without a key; only the
+written answer needs Gemini. The full pipeline, including the evaluation
+scripts, is under [Pipeline](#pipeline).
+
 ## Sources
 
 | id | source | format | stored |
