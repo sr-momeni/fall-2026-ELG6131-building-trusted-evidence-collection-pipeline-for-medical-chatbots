@@ -184,6 +184,30 @@ Every field is explained in `docs/metadata_dictionary.md`.
 To test version control, `configs/sources.yaml` also lists an older copy of
 NICE NG136 (2019, from the web archive). It is marked superseded automatically.
 
+## Main results
+
+These come from the files in `reports/`: 50 test questions, top 5
+results, with old versions filtered out unless stated otherwise.
+
+| Chunking method | Hit@5 | MRR | Questions with outdated text, filter off | Same, filter on |
+|---|---|---|---|---|
+| `fixed_200` | 0.84 | 0.637 | 78% | 0% |
+| `fixed_200_overlap_50` | 0.84 | 0.635 | 82% | 0% |
+| `fixed_300` | 0.86 | 0.633 | 86% | 0% |
+| `paragraph` | 0.72 | 0.598 | 76% | 0% |
+| `section` | 0.80 | 0.682 | 76% | 0% |
+| `semantic` | 0.72 | 0.575 | 82% | 0% |
+| `sentence` | 0.74 | 0.541 | 80% | 0% |
+
+- `fixed_300` finds the answer most often, but `section` ranks it highest
+  (best MRR) and cuts fewer paragraphs apart, so the app uses `section`.
+- Without the version filter, 76-86% of questions get at least one passage
+  from an outdated guideline. With it, none do, and Hit@5 stays the same or
+  goes up.
+- Keeping only passages that share a MeSH term with the question lowered
+  Hit@5 for every method (`reports/metadata_results.csv`), so the app uses
+  plain vector search.
+
 ## Search and tests
 
 Search only (no LLM), old versions are filtered out:
